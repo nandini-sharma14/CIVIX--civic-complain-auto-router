@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ complaint.tracking_id }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+  <h1 class="h3 mb-0"><span class="tracking">{{ complaint.tracking_id }}</span></h1>
+  <div>{% include "complaints/_badges.html" %}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel mb-3">
+      <h2 class="h6">Complaint</h2>
+      <p>{{ complaint.description }}</p>
+      {% if complaint.image %}<img src="{{ complaint.image.url }}" class="img-fluid rounded" alt="Photo submitted with the complaint">{% endif %}
+      {% if complaint.address %}<p class="muted small mt-2 mb-0">Location: {{ complaint.address }}</p>{% endif %}
+    </div>
+    <div class="panel mb-3">
+      <h2 class="h6">What the AI decided</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ complaint.category|default:"-" }}</dd>
+        <dt class="col-sm-4">Department</dt><dd class="col-sm-8">{{ complaint.department|default:"-" }}</dd>
+        <dt class="col-sm-4">Summary</dt><dd class="col-sm-8">{{ complaint.summary|default:"-" }}</dd>
+        <dt class="col-sm-4">Confidence</dt><dd class="col-sm-8">{% widthratio complaint.ai_confidence 1 100 %}%
+          ({% if complaint.ai_source == 'llm' %}AI model{% else %}rule-based fallback{% endif %})</dd>
+        <dt class="col-sm-4">Why</dt><dd class="col-sm-8">{{ complaint.ai_reason|default:"-" }}</dd>
+      </dl>
+    </div>
+    <div class="panel">
+      <h2 class="h6">Progress</h2>
+      <div class="timeline">
+        {% for u in complaint.updates.all %}
+          <div class="item"><strong>{{ u.get_status_display }}</strong>
+            <span class="muted small">{{ u.timestamp|date:"d M Y, H:i" }}{% if u.officer %} by {{ u.officer.username }}{% endif %}</span>
+            {% if u.remark %}<div>{{ u.remark }}</div>{% endif %}
+            {% if u.after_photo %}<img src="{{ u.after_photo.url }}" class="img-fluid rounded mt-1" style="max-height:160px" alt="Photo after the work was done">{% endif %}
+          </div>
+        {% empty %}<p class="muted mb-0">No updates from the department yet.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    {% if can_manage and form %}
+    <div class="panel">
+      <h2 class="h6">Update status</h2>
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        <div class="mb-2"><label class="form-label" for="{{ form.status.id_for_label }}">Status</label>
+          <select class="form-select" name="status" id="{{ form.status.id_for_label }}">
+            {% for value, label in form.fields.status.choices %}
+              <option value="{{ value }}" {% if value == complaint.status %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="mb-2"><label class="form-label" for="{{ form.remark.id_for_label }}">Remark</label>{{ form.remark.as_widget }}</div>
+        <div class="mb-3"><label class="form-label" for="{{ form.after_photo.id_for_label }}">Photo after the work (optional)</label>
+          <input class="form-control" type="file" name="after_photo" id="{{ form.after_photo.id_for_label }}" accept="image/*"></div>
+        <button class="btn btn-civic" type="submit">Save update</button>
+      </form>
+    </div>
+    {% endif %}
+    {% if complaint.latitude %}
+    <div class="panel mt-3"><h2 class="h6">Location</h2><div id="map"></div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if complaint.latitude %}
+<script>
+  var m = L.map("map").setView([{{ complaint.latitude|stringformat:"f" }}, {{ complaint.longitude|stringformat:"f" }}], 16);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution: "&copy; OpenStreetMap contributors"}).addTo(m);
+  L.marker([{{ complaint.latitude|stringformat:"f" }}, {{ complaint.longitude|stringformat:"f" }}]).addTo(m);
+</script>
+{% endif %}
+{% endblock %}

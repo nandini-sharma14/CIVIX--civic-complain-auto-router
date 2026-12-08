@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Track a complaint{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Track a complaint</h1>
+<form method="get" class="d-flex gap-2 mb-4 col-md-6 p-0">
+  <input class="form-control" name="id" value="{{ tracking_id }}" placeholder="Tracking ID, e.g. CMP1A2B3C4D" aria-label="Tracking ID">
+  <button class="btn btn-civic" type="submit">Find</button>
+</form>
+{% if complaint %}
+  <div class="panel col-lg-8">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <span class="tracking">{{ complaint.tracking_id }}</span>
+      <span>{% include "complaints/_badges.html" %}</span>
+    </div>
+    <p class="mt-3 mb-1">{{ complaint.summary|default:complaint.description }}</p>
+    <p class="muted small mb-3">Handled by {{ complaint.department|default:"no department yet" }} &middot; filed {{ complaint.created_at|date:"d M Y" }}</p>
+    <h2 class="h6">Progress</h2>
+    <div class="timeline">
+      {% for u in complaint.updates.all %}
+        <div class="item"><strong>{{ u.get_status_display }}</strong> <span class="muted small">{{ u.timestamp|date:"d M Y, H:i" }}</span>
+          {% if u.remark %}<div>{{ u.remark }}</div>{% endif %}</div>
+      {% empty %}<p class="muted">No updates from the department yet.</p>{% endfor %}
+    </div>
+  </div>
+{% elif tracking_id %}
+  <div class="alert alert-warning">No complaint found for "{{ tracking_id }}". Check the ID in your confirmation email.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1 class="fw-bold">Report a city problem. It reaches the right department.</h1>
+  <p class="lead muted col-md-7">Describe the issue, add a photo and drop a pin. Our AI reads your complaint in English or Hindi, sets its priority and sends it to the department that can fix it.</p>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-civic btn-lg" href="{% url 'submit' %}">File a complaint</a>
+    <a class="btn btn-outline-dark btn-lg" href="{% url 'track' %}">Track a complaint</a>
+  </div>
+</section>
+<section class="row g-3">
+  <div class="col-md-4"><div class="panel h-100"><h2 class="h5">You write it your way</h2><p class="muted mb-0">Type in English, Hindi or a mix. No forms to pick categories from.</p></div></div>
+  <div class="col-md-4"><div class="panel h-100"><h2 class="h5">Urgent cases move first</h2><p class="muted mb-0">Open drains near schools or live wires rank above routine cleanups.</p></div></div>
+  <div class="col-md-4"><div class="panel h-100"><h2 class="h5">Unsure cases get a human</h2><p class="muted mb-0">When the AI is not confident, an officer reviews the complaint before it is final.</p></div></div>
+</section>
+{% endblock %}
