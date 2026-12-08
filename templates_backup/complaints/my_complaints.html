@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My complaints{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My complaints</h1>
+{% if items %}
+<div class="table-responsive panel p-0">
+  <table class="table mb-0">
+    <thead><tr><th>ID</th><th>Summary</th><th>Department</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for complaint in items %}
+      <tr>
+        <td class="tracking">{{ complaint.tracking_id }}</td>
+        <td>{{ complaint.summary|default:complaint.description|truncatechars:70 }}</td>
+        <td>{{ complaint.department|default:"-" }}</td>
+        <td>{% include "complaints/_badges.html" %}</td>
+        <td><a href="{% url 'detail' complaint.pk %}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="panel">You have not filed any complaints yet. <a href="{% url 'submit' %}">File your first complaint</a>.</div>
+{% endif %}
+{% endblock %}

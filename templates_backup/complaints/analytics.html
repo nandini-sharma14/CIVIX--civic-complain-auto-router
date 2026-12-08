@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Analytics</h1>
+<div class="row g-3 mb-3">
+  <div class="col-sm-4"><div class="panel"><div class="stat">{{ total }}</div><div class="muted">Complaints</div></div></div>
+  <div class="col-sm-4"><div class="panel"><div class="stat">{{ resolved }}</div><div class="muted">Resolved</div></div></div>
+  <div class="col-sm-4"><div class="panel"><div class="stat">{{ review_count }}</div><div class="muted">Waiting for human review</div></div></div>
+</div>
+<div class="panel mb-3"><h2 class="h6">Where complaints cluster</h2><div id="heat"></div></div>
+<div class="row g-3">
+  <div class="col-md-4"><div class="panel"><h2 class="h6">By category</h2><canvas id="chart-category"></canvas></div></div>
+  <div class="col-md-4"><div class="panel"><h2 class="h6">By status</h2><canvas id="chart-status"></canvas></div></div>
+  <div class="col-md-4"><div class="panel"><h2 class="h6">By department</h2><canvas id="chart-department"></canvas></div></div>
+</div>
+{{ data|json_script:"analytics-data" }}
+{% endblock %}
+{% block scripts %}{% load static %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Complaints{% if user.profile.department %} for {{ user.profile.department }}{% endif %}</h1>
+<form method="get" class="panel row g-2 mb-3 align-items-end">
+  <div class="col-md-3"><label class="form-label" for="f-status">Status</label>
+    <select class="form-select" id="f-status" name="status"><option value="">All</option>
+      {% for v, l in status_choices %}<option value="{{ v }}" {% if filters.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-3"><label class="form-label" for="f-urgency">Urgency</label>
+    <select class="form-select" id="f-urgency" name="urgency"><option value="">All</option>
+      {% for v, l in urgency_choices %}<option value="{{ v }}" {% if filters.urgency == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-3"><label class="form-label" for="f-cat">Category</label>
+    <select class="form-select" id="f-cat" name="category"><option value="">All</option>
+      <option value="pothole" {% if filters.category == "pothole" %}selected{% endif %}>Pothole</option>
+      <option value="garbage" {% if filters.category == "garbage" %}selected{% endif %}>Garbage</option>
+      <option value="water_leak" {% if filters.category == "water_leak" %}selected{% endif %}>Water leak</option>
+      <option value="streetlight" {% if filters.category == "streetlight" %}selected{% endif %}>Streetlight</option>
+      <option value="drainage" {% if filters.category == "drainage" %}selected{% endif %}>Drainage</option>
+      <option value="other" {% if filters.category == "other" %}selected{% endif %}>Other</option>
+    </select></div>
+  <div class="col-md-2 form-check ms-2">
+    <input class="form-check-input" type="checkbox" id="f-review" name="review" value="1" {% if filters.review %}checked{% endif %}>
+    <label class="form-check-label" for="f-review">Needs review only</label></div>
+  <div class="col-md-12"><button class="btn btn-civic" type="submit">Apply filters</button>
+    <a class="btn btn-link" href="{% url 'dashboard' %}">Clear</a></div>
+</form>
+
+{% if items %}
+<div class="table-responsive panel p-0">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>ID</th><th>Summary</th><th>Category</th><th>Department</th><th>Priority and status</th><th>Filed</th><th></th></tr></thead>
+    <tbody>
+    {% for complaint in items %}
+      <tr>
+        <td class="tracking">{{ complaint.tracking_id }}</td>
+        <td>{{ complaint.summary|default:complaint.description|truncatechars:60 }}</td>
+        <td>{{ complaint.category|default:"-" }}</td>
+        <td>{{ complaint.department|default:"-" }}</td>
+        <td>{% include "complaints/_badges.html" %}</td>
+        <td>{{ complaint.created_at|date:"d M" }}</td>
+        <td><a href="{% url 'detail' complaint.pk %}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="panel">No complaints match these filters.</div>
+{% endif %}
+{% endblock %}

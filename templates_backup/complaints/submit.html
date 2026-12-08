@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}File a complaint{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">File a complaint</h1>
+<form method="post" enctype="multipart/form-data" class="row g-3">{% csrf_token %}
+  <div class="col-lg-6">
+    <div class="panel">
+      {{ form.latitude }}{{ form.longitude }}
+      {{ form.non_field_errors }}
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.description.id_for_label }}">What is the problem?</label>
+        {{ form.description.as_widget }}
+        {% for e in form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.image.id_for_label }}">Photo (optional)</label>
+        <input class="form-control" type="file" name="image" id="{{ form.image.id_for_label }}" accept="image/*">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.address.id_for_label }}">Landmark or street</label>
+        {{ form.address.as_widget }}
+      </div>
+      <button class="btn btn-civic" type="submit">Submit complaint</button>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-semibold">Where is it?</span>
+        <button type="button" class="btn btn-sm btn-outline-dark" id="use-gps">Use my location</button>
+      </div>
+      <div id="picker"></div>
+      <p class="small muted mt-2 mb-0" id="pin-status">Click the map to drop a pin.</p>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/map_picker.js' %}"></script>{% endblock %}
